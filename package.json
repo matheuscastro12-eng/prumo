@@ -16,7 +16,7 @@
     "test:motor": "node test/dsp.test.mjs && node --test test/motor.test.mjs test/atualizacao.test.mjs",
     "test:app": "npm run build && node --test test/app.test.mjs",
     "arte": "electron scripts/arte.cjs",
-    "dmg": "npm run build && electron-builder --mac --config electron-builder.config.cjs"
+    "dmg": "npm run build && electron-builder --mac --config electron-builder.config.cjs && node scripts/comprimir.mjs"
   },
   "devDependencies": {
     "electron": "^45.8.3",
