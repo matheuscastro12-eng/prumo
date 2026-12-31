@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 const ler = (f, enc = 'utf8') => fs.readFileSync(new URL('src/' + f, import.meta.url), enc);
 const app = ler('app.js')
   .replace('/*@CICLO*/', () => ler('ciclo.js'))
-  .replace('/*@ALVO*/', () => ler('alvo.js'));
+  .replace('/*@ALVO*/', () => ler('alvo.js'))
+  .replace('/*@EXTRAS*/', () => ler('extras.js'));
 const css = ler('style.css').replace('/*FONT*/', () => ler('archivo.woff2', 'base64'));
 
 let html = ler('index.html');
@@ -13,6 +14,7 @@ for (const [marca, texto] of [
   ['/*CSS*/', css],
   ['<!--GUIDE-->', ler('guide.html')],
   ['/*DSP*/', ler('dsp.js')],
+  ['/*RECURSOS*/', ler('recursos.js')],
   ['/*APP*/', app],
 ]) {
   if (!html.includes(marca)) throw new Error('Marca ausente em index.html: ' + marca);

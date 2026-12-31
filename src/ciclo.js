@@ -125,6 +125,7 @@ function tick() {
   if (performance.now() - lastData > 2500 && !document.hidden)
     say('O áudio parou de chegar. Encerre e inicie de novo.', 'bad');
   $('cap').disabled = !S.live;
+  extrasTick();
 }
 /* transição visual entre análises. A leitura do cursor usa sempre o valor medido. */
 const gl = new Map();
@@ -182,7 +183,7 @@ function plot(id, o) {
   const c = cv.getContext('2d'),
     L = 44,
     R = w - 12,
-    T = 32,
+    T = 38,
     B = h - 22,
     lin = o.log === false;
   const x = lin
@@ -230,17 +231,19 @@ function plot(id, o) {
         b.stroke();
       }
       const l = lin
-        ? nf(f, o.tdec || 0)
+        ? o.nomes
+          ? o.nomes[o.ticks.indexOf(f)]
+          : nf(f, o.tdec || 0)
         : R - L < 330 && ![50, 200, 1000, 5000, 20000].includes(f)
           ? ''
           : FL[f];
       b.fillStyle = C.ink2;
-      if (l) b.fillText(l, Math.max(L + 6, Math.min(X, R - 8)), B + 12);
+      if (l) b.fillText(l, Math.max(L + 6, Math.min(X, R - (o.nomes ? 14 : 8))), B + 12);
     });
     b.textAlign = 'left';
     b.fillStyle = C.ink;
     b.font = '650 13px ' + FF;
-    b.fillText(o.title, 14, 17);
+    b.fillText(o.title, 14, 18);
   }
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.drawImage(cv._bg, 0, 0);
@@ -363,6 +366,7 @@ function cursor(p, items, unit, dec) {
 }
 const deg = a => Float32Array.from(a, v => (v * 180) / Math.PI);
 function reref(t, d) {
+  if (t.externa) return deg(t.ph); // outro programa: a fase já vem com o atraso dele descontado
   return Float32Array.from(t.ph, (v, g) => (D.wrap(v - 2 * Math.PI * G[g] * (t.delay - d)) * 180) / Math.PI);
 }
 const vis = () => S.traces.filter(t => t.on);
@@ -837,6 +841,7 @@ function drawHist(cv, now) {
       x0: -120,
       x1: 0,
       ticks: [-120, -90, -60, -30, 0],
+      nomes: ['2 min', '1:30', '1 min', '30 s', 'agora'],
       y0: y1 - 70,
       y1,
       step: 10,

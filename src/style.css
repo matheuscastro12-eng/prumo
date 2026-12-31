@@ -131,7 +131,11 @@ button.link {
   color: var(--ink2);
   font-weight: 450;
 }
-button.link:hover {
+button.link:disabled {
+  background: none;
+  color: #8f7278;
+}
+button.link:hover:not(:disabled) {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -369,6 +373,109 @@ nav button[aria-selected='true'] svg {
   padding: 8px 0;
   text-align: left;
   white-space: normal;
+}
+/* ---------- nota da medição ---------- */
+.medida {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--fio);
+}
+.medida > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.medida > div::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+.medida[data-nivel='boa'] > div::before {
+  background: var(--s2);
+}
+.medida[data-nivel='ruim'] > div::before {
+  background: var(--crit);
+}
+.medida span {
+  margin-left: auto;
+  color: var(--ink2);
+}
+.side .medida p {
+  margin: 4px 0 0 16px;
+  color: var(--ink2);
+}
+/* ---------- clareza da fala ---------- */
+.fala {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.fala b,
+.fala span {
+  display: block;
+}
+.escala {
+  position: relative;
+  display: grid;
+  /* faixas da norma: péssima, ruim, razoável, boa, excelente */
+  grid-template-columns: 30fr 15fr 15fr 15fr 25fr;
+  gap: 2px;
+  margin: 16px 0;
+}
+.escala i {
+  height: 6px;
+  background: var(--s2);
+}
+.escala i:nth-child(1) {
+  border-radius: 3px 0 0 3px;
+  opacity: 0.16;
+}
+.escala i:nth-child(2) {
+  opacity: 0.3;
+}
+.escala i:nth-child(3) {
+  opacity: 0.48;
+}
+.escala i:nth-child(4) {
+  opacity: 0.7;
+}
+.escala i:nth-child(5) {
+  border-radius: 0 3px 3px 0;
+}
+.escala u {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 16px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+/* ---------- EQ previsto e arquivo ---------- */
+.ganho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 16px 0 8px;
+}
+.ganho b {
+  font-size: 16px;
+  font-stretch: 112%;
+}
+.side > #imp {
+  margin-top: 12px;
+  text-align: left;
+  white-space: normal;
+}
+.arquivo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 /* no app de Mac a barra de título é da própria página */
 .app .rail {
@@ -609,7 +716,7 @@ canvas {
   padding-top: 18px;
   border-top: 1px solid var(--line);
 }
-.side h2:first-child {
+.side > h2:first-child {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
@@ -939,6 +1046,7 @@ tr:last-child > td {
 .doc > div {
   width: 100%;
   max-width: 1120px;
+  margin: 0 auto;
 }
 .doc h1 {
   font-size: 34px;
@@ -1058,7 +1166,7 @@ tr:last-child > td {
 }
 .ajustes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 .cartao {
@@ -1094,11 +1202,33 @@ kbd {
   .meters {
     grid-template-columns: auto 110px 60px;
   }
+  .gen button {
+    min-width: 124px;
+  }
   .gen input[type='range'] {
-    width: 110px;
+    width: 88px;
+  }
+  .cena button {
+    padding: 0 10px;
+  }
+  .cena .n {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+  }
+  .cena label {
+    margin: 0;
+  }
+  /* em janela estreita, montar fica junto da página que ele edita */
+  .cena:has([data-cena='meu'][aria-pressed='false']) :is(#montar, .fio-v) {
+    display: none;
+  }
+  /* o seletor de microfone já diz Simulação */
+  .deck .demo {
+    display: none;
   }
   .gen select {
-    width: 150px;
+    width: 140px;
   }
   .work {
     grid-template-columns: minmax(0, 1fr) 300px;

@@ -267,8 +267,7 @@ function goEQ() {
         ),
       );
     });
-    const ap = el('button', { textContent: 'Já apliquei, medir de novo' });
-    ap.style.width = '100%';
+    const ap = el('button', { textContent: 'Já apliquei' });
     ap.onclick = () => {
       eqRes = null;
       r.textContent = '';
@@ -276,8 +275,23 @@ function goEQ() {
       if (tf) tf.reset(tf.delay);
       S.live = null;
     };
+    const erro = b => PRUMO.erroEQ(t, { f1, f2, fn: alvoFn }, eqRes.level, b),
+      copia = el('button', { textContent: 'Copiar filtros', title: 'Texto no formato do REW e do AutoEq' });
+    copia.onclick = () =>
+      copiar(PRUMO.textoEQ(eqRes.bands)).then(
+        () => say('Filtros copiados.'),
+        () => say('Não consegui copiar os filtros.', 'warn'),
+      );
+    r.prepend(
+      el(
+        'div',
+        { className: 'ganho' },
+        el('span', { className: 'muted small', textContent: 'Sobra acima do target' }),
+        el('b', { textContent: `${nf(erro([]), 1)} → ${nf(erro(eqRes.bands), 1)} dB` }),
+      ),
+    );
     r.append(
-      ap,
+      el('div', { className: 'row' }, copia, ap),
       el('p', {
         className: 'small muted',
         textContent:
@@ -294,7 +308,10 @@ function goEQ() {
     );
   draw();
 }
-$('eGo').onclick = goEQ;
+$('eGo').onclick = () => {
+  goEQ();
+  $('eRes').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+};
 $('eM').oninput = draw;
 ['eF1', 'eF2'].forEach(i => ($(i).oninput = draw));
 $('eT').onchange = () => {
