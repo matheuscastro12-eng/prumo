@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <rect width="600" height="400" fill="#f1ecee"/>
+  <path d="M262 190h64m-20-18 20 18-20 18" fill="none" stroke="#c9452b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="300" y="62" text-anchor="middle" font-family="-apple-system,Helvetica" font-size="19" font-weight="600" fill="#451a2a">Arraste o Prumo para Aplicativos</text>
+  <text x="300" y="346" text-anchor="middle" font-family="-apple-system,Helvetica" font-size="13" fill="#6d4655">Na primeira abertura, o Mac pede acesso ao microfone</text>
+</svg>

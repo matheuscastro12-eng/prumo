@@ -1,0 +1,147 @@
+<h1>Roteiro de alinhamento</h1>
+<p class="muted">
+  Siga nesta ordem. Cada etapa depende da anterior, e o EQ fica por último. Reserve de duas a três horas com a
+  nave vazia e em silêncio.
+</p>
+<div class="box warn">
+  <b>Segurança.</b> Comece com o gerador em -50 dBFS e o fader da mesa embaixo. Suba até uns 75 a 80 dB(A) no
+  microfone, o suficiente para passar o ruído ambiente. Não deixe ruído ou varredura alto por muito tempo: os
+  drivers de agudo aquecem. <kbd>Esc</kbd> corta o som na hora.
+</div>
+<h2>0. Preparar a mesa</h2>
+<ol>
+  <li>Salve a cena atual da 01V96 antes de mexer, para poder voltar.</li>
+  <li>
+    Deixe o canal do Mac sem EQ, gate, compressor ou envio de efeito. Zere também o EQ da saída principal.
+  </li>
+  <li>Feche todos os outros microfones.</li>
+</ol>
+<h2>1. Conferir a medição</h2>
+<ol>
+  <li>Ligue só uma caixa. Ponha o microfone a 1 m dela, na altura do eixo.</li>
+  <li>Ligue o ruído, clique em <b>Achar atraso</b> e olhe a coerência em Resposta.</li>
+</ol>
+<table>
+  <tr>
+    <th>O que aparece</th>
+    <th>O que significa</th>
+  </tr>
+  <tr>
+    <td>Acima de 90% de 100 Hz a 10 kHz</td>
+    <td>Medição confiável. Pode seguir.</td>
+  </tr>
+  <tr>
+    <td>Cai em degraus no agudo</td>
+    <td>O atraso está errado. Clique em Achar atraso de novo.</td>
+  </tr>
+  <tr>
+    <td>Baixa em tudo</td>
+    <td>Pouco sinal, ruído ambiente ou referência trocada. Confira os medidores na barra de baixo.</td>
+  </tr>
+  <tr>
+    <td>Buracos estreitos</td>
+    <td>Reflexão ou duas fontes ligadas. Mude o microfone 30 cm e compare.</td>
+  </tr>
+</table>
+<h2>2. Comparar as caixas, uma por vez</h2>
+<ol>
+  <li>Mesma distância, mesmo nível, uma curva guardada para cada caixa.</li>
+  <li>
+    Caixas iguais devem ficar a até 3 dB uma da outra. Diferença maior no agudo sugere driver ou corneta com
+    problema.
+  </li>
+  <li>
+    Fase deslocada 180° em toda a faixa indica polaridade invertida: confira o cabo antes de usar qualquer
+    botão.
+  </li>
+</ol>
+<h2>3. Acertar posição e ângulo</h2>
+<p>
+  Meça na primeira fileira, no meio e no fundo. Se o agudo (4 a 8 kHz) cair mais de 6 dB entre o meio e o
+  fundo, corrija o ângulo da caixa. EQ não conserta cobertura.
+</p>
+<h2>4. Alinhar sub e caixa</h2>
+<ol>
+  <li>
+    Microfone no público, uns 2/3 da nave, perto do centro, fora do corredor simétrico. Ele não sai mais dali
+    até o fim da etapa.
+  </li>
+  <li>Só a caixa principal: <b>Achar atraso</b> e <b>Guardar curva</b> com o nome “Caixa”.</li>
+  <li>
+    Só o sub: <b>não</b> clique em Achar atraso. Espere a média e guarde como “Sub”. É a diferença entre os
+    dois que interessa.
+  </li>
+  <li>Na aba Alinhar, escolha as duas curvas e clique em <b>Calcular melhor ajuste</b>.</li>
+  <li>
+    Aplique o valor na mesa, ligue os dois juntos e meça. A soma real deve ficar perto da prevista e acima de
+    cada um sozinho na região do corte.
+  </li>
+  <li>
+    Prova: inverta a polaridade do sub. No ponto certo, abre um buraco fundo no corte. Se não abrir, o
+    alinhamento está errado. Depois volte a polaridade.
+  </li>
+</ol>
+<p>
+  Atraso positivo vai no sub. Atraso negativo quer dizer que o sub já chega tarde, então o atraso vai nas
+  caixas.
+</p>
+<h2>5. Atrasar a segunda linha</h2>
+<ol>
+  <li>Microfone no eixo da segunda linha, na região que ela cobre.</li>
+  <li>Ache o atraso só com a principal e registre na aba Alinhar. Repita só com a segunda linha.</li>
+  <li>
+    Comece com a segunda linha chegando 10 ms depois, e com nível só para completar o agudo. Assim o ouvido
+    continua localizando o som no púlpito.
+  </li>
+  <li>
+    Ouça uma voz falada ali. Se soar com eco, diminua para 5 ms. Se o som parecer vir de cima, abaixe a
+    segunda linha em 2 dB.
+  </li>
+</ol>
+<h2>6. EQ do sistema</h2>
+<ol>
+  <li>Tudo ligado e alinhado, guarde de 4 a 6 posições do público e clique em <b>Média das visíveis</b>.</li>
+  <li>Na página Target, escolha essa média, peça a sugestão e aplique no EQ da saída, não nos canais.</li>
+  <li>
+    Meça de novo. Se uma posição melhorou e outra piorou, o problema é de posição ou reflexão: desfaça aquele
+    filtro.
+  </li>
+</ol>
+<h2>EQ só com o microfone</h2>
+<ol>
+  <li>
+    Em Conexão, escolha <b>Só microfone</b>. Toque ruído rosa pela mesa, pelo Mac ou por um celular. Música
+    não serve como fonte: a curva dela entra na medição.
+  </li>
+  <li>
+    Com tudo mudo, clique em <b>Medir silêncio</b> na página Target. O app passa a ignorar as faixas em que o
+    ruído ambiente manda.
+  </li>
+  <li>
+    Ligue o ruído, escolha a média contínua, clique em <b>Zerar média</b> e ande devagar pela área do público
+    por um minuto, com o microfone na altura dos ouvidos.
+  </li>
+  <li>Peça a sugestão, aplique na mesa, zere a média e repita a mesma volta.</li>
+</ol>
+<h2>7. Ouvir</h2>
+<p>
+  Voz falada primeiro, depois uma música que você conhece bem, andando pela nave. Se a medição e o ouvido
+  discordarem, desligue o último filtro e compare no mesmo volume.
+</p>
+<h2>No sistema de hoje</h2>
+<p>
+  Quatro caixas em X apontadas para o centro não têm um atraso que sirva para todo mundo: o que acerta um
+  lugar erra o vizinho. Vale fazer as etapas 1, 2 e 4, e depois um teste rápido: desligue o par do fundo e
+  ouça a fala no meio e no fundo. Se a voz ficar mais clara, mantenha o par desligado ou uns 6 dB abaixo até a
+  mudança.
+</p>
+<p>
+  O Behringer CX3400 tem atraso de até 2 ms, só na saída de grave, e um botão de inversão de fase por via. Se
+  a conta pedir mais que isso, o atraso precisa vir da mesa, com sub e caixas em saídas separadas.
+</p>
+<p>
+  Na 01V96, o atraso de saída fica na página Out Dly: aperte INSERT/DELAY até ela aparecer. O manual mostra
+  Stereo Out e Bus 1 a 8 nessa página. Não achei confirmação de atraso nas saídas auxiliares.
+</p>
+<h2>Atalhos</h2>
+<p><kbd>Esc</kbd> corta o som. <kbd>Espaço</kbd> guarda a curva. <kbd>D</kbd> acha o atraso.</p>

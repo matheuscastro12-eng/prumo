@@ -1,0 +1,8 @@
+node_modules
+dist
+release
+.DS_Store
+# arquivos de processo
+design/
+progress.md
+checks.md

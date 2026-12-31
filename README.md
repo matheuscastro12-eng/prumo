@@ -1,0 +1,52 @@
+# Prumo
+
+App de Mac para medir e alinhar som ao vivo, em português. Referências: Open Sound Meter, Smaart e REW.
+
+## Instalar
+
+Baixe o `Prumo.dmg` em **Releases**, abra e arraste o Prumo para Aplicativos. Serve para Mac com chip Apple e Intel.
+
+Enquanto o app não tiver certificado da Apple, o Mac bloqueia a primeira abertura. Tente abrir uma vez, vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. Depois permita o microfone.
+
+## Usar
+
+Sem interface de áudio, comece por **Treinar com simulação**, em Conexão. Para medir de verdade, há três modos:
+
+- **Com cabo de referência**: microfone na entrada 1, saída 1 para a mesa, saída 2 de volta na entrada 2.
+- **Ruído do Mac, sem cabo**: a referência fica dentro do app.
+- **Só microfone**: não mede fase nem atraso.
+
+`Esc` corta o som na hora. O passo a passo do alinhamento está na página Roteiro.
+
+## Desenvolver
+
+Precisa de Node.js 24 ou mais novo, em um Mac.
+
+```bash
+npm ci
+npm start        # abre o app
+npm test         # motor de áudio e app de ponta a ponta
+npm run dmg      # gera release/Prumo.dmg
+```
+
+| Pasta                               | O que tem                                                          |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `src/dsp.js`                        | Motor de áudio, igual ao original. Um teste acusa qualquer mudança |
+| `src/app.js`, `ciclo.js`, `alvo.js` | Aplicativo. Os dois últimos entram dentro do `app.js` no build     |
+| `src/guide.html`                    | Texto do Roteiro                                                   |
+| `app/`                              | Casca do Mac: janela, menu, permissões e aviso de versão nova      |
+| `build/`, `scripts/arte.cjs`        | Ícone e fundo do .dmg (`npm run arte` redesenha)                   |
+
+O app usa Electron porque o motor do Safari, usado por alternativas mais leves, abre um canal só de entrada, e o cabo de referência precisa de dois.
+
+`dist/Prumo.html`, gerado por `npm run build`, continua abrindo sozinho no Google Chrome.
+
+## Publicar
+
+Todo merge na `main` roda os testes, gera o `Prumo.dmg` e publica uma versão nova (`1.0.<número>`). Se um teste falha, nada é publicado. Quem já tem o app vê um aviso para baixar, desde que o repositório seja público.
+
+Para sair assinado e autenticado pela Apple, sem o bloqueio da primeira abertura, crie estes segredos no repositório (exige conta Apple Developer): `CSC_LINK` (certificado Developer ID em base64), `CSC_KEY_PASSWORD`, `APPLE_API_KEY_P8` (conteúdo do arquivo .p8), `APPLE_API_KEY_ID` e `APPLE_API_ISSUER`.
+
+## Limite conhecido
+
+A precisão foi testada com sinais simulados. Falta comparar com outro medidor em uso real. O app não serve para laudo.

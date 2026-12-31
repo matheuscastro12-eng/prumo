@@ -1,0 +1,8 @@
+# motor de áudio: mantido byte a byte como o autor escreveu
+src/dsp.js
+test/dsp.test.mjs
+dist
+release
+node_modules
+package-lock.json
+build/*.svg

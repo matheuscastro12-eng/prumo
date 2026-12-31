@@ -1,0 +1,80 @@
+# Cada merge na main testa, gera o Prumo.dmg e publica uma versão nova em Releases.
+name: Publicar .dmg
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Uma publicação por vez, na ordem dos merges.
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Definir a versão
+        env:
+          NUMERO: ${{ github.run_number }}
+        run: |
+          BASE=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")
+          npm version "$BASE.$NUMERO" --no-git-tag-version
+          echo "VERSAO=$BASE.$NUMERO" >> "$GITHUB_ENV"
+
+      - name: Testar o motor de áudio
+        run: npm run test:motor
+
+      # Sem os segredos, este passo não faz nada e o app sai com assinatura local.
+      - name: Preparar a assinatura da Apple
+        env:
+          CERTIFICADO: ${{ secrets.CSC_LINK }}
+          SENHA: ${{ secrets.CSC_KEY_PASSWORD }}
+          CHAVE_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          CHAVE_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          EMISSOR: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          if [ -z "$CERTIFICADO" ]; then
+            echo "::notice::Sem certificado da Apple: o Mac vai pedir liberação na primeira abertura."
+            exit 0
+          fi
+          {
+            echo "CSC_LINK=$(printf '%s' "$CERTIFICADO" | tr -d '\n')"
+            echo "CSC_KEY_PASSWORD=$SENHA"
+          } >> "$GITHUB_ENV"
+          if [ -n "$CHAVE_P8" ]; then
+            printf '%s\n' "$CHAVE_P8" > "$RUNNER_TEMP/apple.p8"
+            {
+              echo "APPLE_API_KEY=$RUNNER_TEMP/apple.p8"
+              echo "APPLE_API_KEY_ID=$CHAVE_ID"
+              echo "APPLE_API_ISSUER=$EMISSOR"
+            } >> "$GITHUB_ENV"
+          fi
+
+      - name: Gerar o .dmg
+        run: npm run dmg
+
+      - name: Testar o app empacotado
+        env:
+          PRUMO_APP: ${{ github.workspace }}/release/mac-universal/Prumo.app/Contents/MacOS/Prumo
+        run: |
+          codesign --verify --deep --strict release/mac-universal/Prumo.app
+          npm run test:app
+
+      - name: Publicar a versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSAO" release/Prumo.dmg --target "$GITHUB_SHA" --title "Prumo $VERSAO" --generate-notes --latest

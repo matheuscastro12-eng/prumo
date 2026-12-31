@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Prumo: medição e alinhamento de som</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23451a2a'/%3E%3Cpath d='M16 3v11' stroke='%23fbeee6' stroke-width='1.5'/%3E%3Cpath d='M9 14h14l-1.500 6L16 30l-5.500-10z' fill='%23f4694b'/%3E%3C/svg%3E"
+    />
+    <!--CSP-->
+    <style>
+      /*CSS*/
+    </style>
+  </head>
+  <body>
+    <aside class="rail">
+      <div class="brand">
+        <svg viewBox="0 0 88 122" role="img" aria-label="Prumo">
+          <g id="bob">
+            <path d="M44 0V58" stroke="#fbeee6" stroke-width="1.6" />
+            <path d="M39 56h10v7h-10z" fill="#ffdf9e" />
+            <path d="M30 63h28l-3 12-11 25-11-25z" fill="#f4694b" />
+            <path d="M44 63h14l-3 12-11 25z" fill="#c9452b" />
+          </g>
+          <text
+            x="44"
+            y="118"
+            text-anchor="middle"
+            fill="#fbeee6"
+            font-size="17"
+            font-weight="800"
+            style="font-stretch: 120%"
+          >
+            Prumo
+          </text>
+        </svg>
+      </div>
+      <nav role="tablist" id="tabs">
+        <button role="tab" data-t="con">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" /></svg
+          >Conexão</button
+        ><button role="tab" data-t="live">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.5-7 4 15 3-11 1.500 3H21" /></svg>Ao
+          vivo</button
+        ><button role="tab" data-t="alvo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8c5 0 6 8 11 8 3 0 4-3 7-3" />
+            <circle cx="8" cy="10.500" r="2" />
+            <circle cx="16" cy="15.500" r="2" /></svg
+          >Target</button
+        ><button role="tab" data-t="tf">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 19V5M3 19h18M6 15c3 0 3-8 6-8s3 5 8 4" /></svg
+          >Resposta</button
+        ><button role="tab" data-t="al">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9c3-6 6-6 9 0s6 6 9 0M3 16c3-6 6-6 9 0s6 6 9 0" /></svg
+          >Alinhar</button
+        ><button role="tab" data-t="ir">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 20V4M7 20V9M11 20v-7M15 20v-4M19 20v-2" /></svg
+          >Sala</button
+        ><button role="tab" data-t="gd">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM9 11h6M9 15h6" /></svg
+          >Roteiro
+        </button>
+      </nav>
+    </aside>
+    <main>
+      <header class="topo">
+        <b id="pagina">Conexão</b>
+        <div class="status" id="status" role="status"></div>
+        <button id="nova" class="nova" hidden></button>
+        <div class="entrada">
+          <label class="row"
+            ><span class="n muted">Microfone</span
+            ><select id="vMic" disabled></select></label
+          ><button id="vGo" class="primary">Medir</button>
+        </div>
+      </header>
+      <section id="con" class="doc">
+        <div>
+          <h1>Como você vai medir hoje?</h1>
+          <div class="modos" role="radiogroup" aria-label="Modo de medição">
+            <label
+              ><input type="radio" name="modo" value="cabo" checked /><b>Com cabo de referência</b
+              ><span class="muted"
+                >Mede tudo com a maior precisão: EQ, fase, atraso, sub e segunda linha.</span
+              ></label
+            >
+            <label
+              ><input type="radio" name="modo" value="int" /><b>Ruído do Mac, sem cabo</b
+              ><span class="muted"
+                >Também mede tudo, desde que o ruído saia do Mac. O atraso absoluto inclui o do
+                computador.</span
+              ></label
+            >
+            <label
+              ><input type="radio" name="modo" value="mic" /><b>Só microfone</b
+              ><span class="muted"
+                >O som pode sair da mesa ou de qualquer lugar. Serve para EQ com a curva target e nível. Não
+                mede fase, coerência nem atraso.</span
+              ></label
+            >
+          </div>
+          <div class="lig" id="lig"></div>
+          <div class="cols">
+            <div>
+              <label class="f"
+                ><span>Interface de áudio</span
+                ><select id="inDev">
+                  <option value="">Clique em Iniciar para listar</option>
+                </select></label
+              >
+            </div>
+            <div>
+              <label class="f"
+                ><span>Tocar o ruído em</span
+                ><select id="outDev">
+                  <option value="">Saída padrão do Mac</option>
+                </select></label
+              >
+            </div>
+            <div>
+              <label class="f"
+                ><span>Microfone ligado na</span
+                ><select id="micCh">
+                  <option value="0">Entrada 1</option>
+                  <option value="1">Entrada 2</option>
+                </select></label
+              >
+            </div>
+          </div>
+          <div class="go acao">
+            <button id="start" class="primary">Iniciar medição</button
+            ><button id="demo">Treinar com simulação</button><button id="halt" disabled>Encerrar</button>
+          </div>
+          <div id="chk" class="box" hidden></div>
+          <div class="box warn">
+            <b>Antes do ruído:</b> fader da mesa embaixo, Direct Monitor da interface solto (senão pode
+            apitar) e ligue o +48 V só com o OUTPUT no zero, porque dá estalo. Suba aos poucos.
+            <kbd>Esc</kbd> corta o som.
+          </div>
+          <div class="ajustes">
+            <div class="cartao">
+              <h2>Calibração do microfone</h2>
+              <p class="muted" id="calInfo"></p>
+              <div class="go">
+                <button id="calB">Escolher arquivo</button
+                ><button id="calX" class="link" hidden>Remover calibração</button>
+              </div>
+              <p class="muted small">Aceita .txt, .cal, .frd ou .csv, se você tiver.</p>
+              <input type="file" id="calFile" accept=".txt,.cal,.frd,.csv" hidden />
+            </div>
+            <div class="cartao">
+              <h2>Ajustar o nível em dB SPL</h2>
+              <p class="muted">
+                Com ruído estável, leia um decibelímetro em A ao lado do microfone e digite o valor. Sem isso,
+                os níveis aparecem em dBFS. O app não serve para laudo.
+              </p>
+              <div class="go">
+                <input
+                  type="number"
+                  id="splV"
+                  min="40"
+                  max="120"
+                  step="0.1"
+                  placeholder="Ex.: 80"
+                  aria-label="Leitura em dB(A)"
+                /><button id="splB">Ajustar</button
+                ><button id="splX" class="link" hidden>Remover ajuste</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="live">
+        <div>
+          <div class="cena">
+            <div class="seg" role="group" aria-label="Página ao vivo">
+              <button data-cena="culto">Culto</button><button data-cena="alinhar">Alinhamento</button
+              ><button data-cena="mf">Microfonia</button><button data-cena="meu">Minha página</button>
+            </div>
+            <span class="sep"></span>
+            <label class="row"
+              ><span class="n muted">Bandas</span
+              ><select id="rFrac">
+                <option value="3">1/3</option>
+                <option value="6">1/6</option>
+                <option value="12">1/12</option>
+                <option value="24" selected>1/24</option>
+              </select></label
+            >
+            <label class="row"
+              ><span class="n muted">Resposta</span
+              ><select id="rTau">
+                <option value="0.12">Rápida</option>
+                <option value="0.4" selected>Média</option>
+                <option value="2">Lenta</option>
+              </select></label
+            >
+            <button id="rHold" class="liga" aria-pressed="false">Segurar picos</button
+            ><button id="rAlvo" class="liga" aria-pressed="false">Mostrar target</button
+            ><span class="fio-v"></span
+            ><button id="montar" class="liga" aria-pressed="false">Montar página</button
+            ><button id="tela">Tela cheia</button>
+          </div>
+          <div class="pal" id="pal" hidden></div>
+        </div>
+        <div class="grade" id="grade"></div>
+      </section>
+      <section id="alvo" class="work">
+        <div class="plots">
+          <div class="plot" style="flex: 2">
+            <canvas
+              id="cEq"
+              tabindex="0"
+              aria-label="Curva target. Setas para os lados escolhem o ponto, setas para cima e para baixo mudam o valor."
+            ></canvas>
+          </div>
+          <div class="plot" style="flex: 0.8"><canvas id="cDif"></canvas></div>
+        </div>
+        <div class="side">
+          <div class="fio">
+            <svg viewBox="0 0 104 120" aria-hidden="true">
+              <path d="M52 0V112" stroke="#6d4655" stroke-width="1.500" stroke-dasharray="3 4" />
+              <g id="bob2">
+                <path d="M52 0V58" stroke="#fbeee6" stroke-width="1.6" />
+                <path d="M47 56h10v7h-10z" fill="#ffdf9e" />
+                <path d="M38 63h28l-3 12-11 25-11-25z" fill="#f4694b" />
+                <path d="M52 63h14l-3 12-11 25z" fill="#c9452b" />
+              </g>
+            </svg>
+            <div>
+              <div class="big"><span id="nota">–</span><small> %</small></div>
+              <div id="notaT" class="muted small">da faixa a até 3 dB do target</div>
+            </div>
+          </div>
+          <h2>Medição</h2>
+          <label class="f"
+            ><span>Comparar com o target</span
+            ><select id="eT"></select
+          ></label>
+          <div id="micOpt">
+            <label class="f"
+              ><span>Média</span
+              ><select id="slow">
+                <option value="3">3 s, para ver o EQ mexer</option>
+                <option value="10" selected>10 s</option>
+                <option value="inf">Contínua, andando pela nave</option>
+              </select></label
+            >
+            <div class="row">
+              <button id="zera">Zerar média</button><button id="quieto">Medir silêncio</button>
+            </div>
+            <p class="small muted" id="micTx"></p>
+          </div>
+          <h2>Curva target</h2>
+          <div class="prs" id="prs"></div>
+          <p class="small muted">
+            Arraste os pontos no gráfico para desenhar a sua. O target é gosto, não regra.
+          </p>
+          <button class="link" id="impT">Importar arquivo de curva</button
+          ><input type="file" id="fT" accept=".txt,.csv,.frd,.cal" hidden />
+          <h2>Equalizar</h2>
+          <div class="row">
+            <label class="f"><span>De (Hz)</span><input type="number" id="eF1" value="60" /></label
+            ><label class="f"><span>Até (Hz)</span><input type="number" id="eF2" value="12000" /></label>
+          </div>
+          <label class="f"
+            ><span>Corte máximo por banda: <b id="eMv">6 dB</b></span
+            ><input type="range" id="eM" min="3" max="12" value="6"
+          /></label>
+          <button id="eGo" class="primary" style="width: 100%">Sugerir filtros</button>
+          <div id="eRes"></div>
+          <button class="link" id="guardaMic">Guardar esta medição como curva</button>
+        </div>
+      </section>
+      <section id="tf" class="work">
+        <div class="plots">
+          <div class="nota" id="notaREF" hidden>
+            <b>Sem referência não há fase nem atraso</b>
+            <p>
+              Você está medindo só com o microfone. Para achar atraso e alinhar o sub, encerre e escolha “Com
+              cabo” ou “Ruído do Mac” em Conexão. Para equalizar, use a página Target.
+            </p>
+            <button data-go="alvo">Ir para Target</button>
+          </div>
+          <div class="plot" style="flex: 0.42"><canvas id="cCoh"></canvas></div>
+          <div class="plot" style="flex: 1.5"><canvas id="cMag"></canvas></div>
+          <div class="plot"><canvas id="cPh"></canvas></div>
+        </div>
+        <div class="side">
+          <h2>Atraso da medição</h2>
+          <div class="big"><span id="dMs">0,00</span> <small>ms</small></div>
+          <p class="muted small" id="dInfo">Ligue o ruído e clique em Achar atraso.</p>
+          <div class="row">
+            <button id="find" class="primary" title="Tecla D">Achar atraso</button
+            ><button data-nd="-1" class="n" aria-label="Menos 0,02 ms">−</button
+            ><button data-nd="1" class="n" aria-label="Mais 0,02 ms">+</button>
+          </div>
+          <label class="f" style="margin-top: 8px"
+            ><span>Procurar em</span
+            ><select id="findBand">
+              <option value="">Faixa inteira (caixas)</option>
+              <option value="63">Oitava de 63 Hz</option>
+              <option value="80">Oitava de 80 Hz (sub)</option>
+              <option value="100">Oitava de 100 Hz</option>
+            </select></label
+          >
+          <h2>Leitura</h2>
+          <div class="row">
+            <label class="f"
+              ><span>Média</span
+              ><select id="avg">
+                <option value="1">1 s</option>
+                <option value="3" selected>3 s</option>
+                <option value="10">10 s</option>
+                <option value="inf">Contínua</option>
+              </select></label
+            >
+            <label class="f"
+              ><span>Suavização</span
+              ><select class="smooth" id="smooth">
+                <option value="3">1/3 oitava</option>
+                <option value="6">1/6 oitava</option>
+                <option value="12" selected>1/12 oitava</option>
+                <option value="24">1/24 oitava</option>
+              </select></label
+            >
+          </div>
+          <label class="f"
+            ><span>Esconder coerência abaixo de <b id="blankV">40</b>%</span
+            ><input type="range" id="blank" min="0" max="90" step="5" value="40"
+          /></label>
+          <div class="row">
+            <button id="freeze">Congelar</button><button id="resetAvg">Zerar média</button>
+          </div>
+          <h2>Curvas</h2>
+          <div class="row">
+            <button id="cap" class="primary" title="Barra de espaço" disabled>Guardar curva</button
+            ><button id="avgTr">Média das visíveis</button>
+          </div>
+          <div id="traces"></div>
+          <div class="row" style="margin-top: 10px">
+            <button id="save">Salvar sessão</button><button id="load">Abrir sessão</button>
+          </div>
+          <div class="row" style="margin-top: 8px">
+            <button id="csv">Exportar CSV</button><button id="png">Imagem</button>
+          </div>
+          <input type="file" id="sess" accept=".json" hidden />
+        </div>
+      </section>
+
+      <section id="ir" class="work">
+        <div class="plots">
+          <div class="plot"><canvas id="cIr"></canvas></div>
+          <div class="plot" style="flex: 0.8; overflow: auto"><table id="ac"></table></div>
+        </div>
+        <div class="side">
+          <h2>Varredura</h2>
+          <p class="small muted">
+            Toca um tom que sobe de 20 Hz a 20 kHz uma vez, no nível do gerador. Peça silêncio na nave.
+          </p>
+          <label class="f"
+            ><span>Duração</span
+            ><select id="swLen">
+              <option value="18">5 s</option>
+              <option value="19">11 s (mais ruído ambiente)</option>
+            </select></label
+          >
+          <label class="f"
+            ><span>Faixa</span
+            ><select id="swBand">
+              <option value="20">20 Hz a 20 kHz</option>
+              <option value="80">80 Hz a 20 kHz (caixa sem sub)</option>
+            </select></label
+          >
+          <button id="sw" class="primary largo" disabled>Medir com varredura</button>
+          <p class="small" id="swInfo"></p>
+          <h2>Gráfico</h2>
+          <div class="row">
+            <label class="f"
+              ><span>Janela</span
+              ><select id="irWin">
+                <option value="10">10 ms</option>
+                <option value="50" selected>50 ms</option>
+                <option value="200">200 ms</option>
+                <option value="1000">1 s</option>
+              </select></label
+            ><label class="f"
+              ><span>Escala</span
+              ><select id="irSc">
+                <option value="db">Energia (dB)</option>
+                <option value="lin">Impulso</option>
+              </select></label
+            >
+          </div>
+          <div id="refl"></div>
+          <button id="irCap" class="largo" disabled>Guardar como curva</button>
+          <h2>Como ler</h2>
+          <p class="small muted">
+            Tempo de reverberação: para uma nave de 300 pessoas com banda, algo entre 0,8 e 1,3 s nos médios
+            costuma funcionar (regra geral, não norma). C50 acima de 0 dB indica fala clara. A sala vazia
+            reverbera mais que a cheia.
+          </p>
+        </div>
+      </section>
+
+      <section id="al" class="work">
+        <div class="plots">
+          <div class="plot" style="flex: 1.4"><canvas id="cAm"></canvas></div>
+          <div class="plot"><canvas id="cAp"></canvas></div>
+        </div>
+        <div class="side">
+          <h2>Sub com caixa</h2>
+          <label class="f"
+            ><span>Caixa (fica parada)</span
+            ><select id="aA"></select></label
+          ><label class="f"
+            ><span>Sub (será ajustado)</span
+            ><select id="aB"></select
+          ></label>
+          <div class="row">
+            <label class="f"
+              ><span>De (Hz)</span><input type="number" id="aF1" value="70" min="20" max="20000" /></label
+            ><label class="f"
+              ><span>Até (Hz)</span><input type="number" id="aF2" value="160" min="20" max="20000"
+            /></label>
+          </div>
+          <div class="row"><button id="aAuto" class="primary largo">Calcular melhor ajuste</button></div>
+          <div id="aRes"></div>
+          <label class="f"
+            ><span>Atraso do sub: <b id="aDv">0,00 ms</b></span
+            ><input type="range" id="aD" min="-25" max="25" step="0.05" value="0"
+          /></label>
+          <label class="f"
+            ><span>Ganho do sub: <b id="aGv">0 dB</b></span
+            ><input type="range" id="aG" min="-15" max="15" step="0.5" value="0"
+          /></label>
+          <label class="c"><input type="checkbox" id="aP" /> Inverter polaridade do sub</label>
+          <h2>Atraso da segunda linha</h2>
+          <p class="small muted">
+            Deixe o microfone parado no público, onde a segunda linha cobre. Ligue só a caixa principal, ache
+            o atraso em Resposta e registre aqui. Repita só com a segunda linha.
+          </p>
+          <div class="row">
+            <input type="text" id="arN" placeholder="Nome da caixa" aria-label="Nome da caixa" /><button
+              id="arB"
+            >
+              Registrar
+            </button>
+          </div>
+          <table id="arT"></table>
+          <label class="f" style="margin-top: 10px"
+            ><span>Segunda linha chega depois da principal: <b id="haasV">10 ms</b></span
+            ><input type="range" id="haas" min="0" max="20" value="10"
+          /></label>
+        </div>
+      </section>
+
+      <section id="gd" class="doc">
+        <div><!--GUIDE--></div>
+      </section>
+    </main>
+    <div class="deck">
+      <div class="meters">
+        <span>Microfone</span>
+        <div class="meter"><i id="mM"></i><b id="mMp"></b></div>
+        <span id="mMv">–</span><span>Referência</span>
+        <div class="meter"><i id="mR"></i><b id="mRp"></b></div>
+        <span id="mRv">–</span>
+      </div>
+      <div class="gen">
+        <button id="genBtn" class="primary" disabled>Ligar ruído rosa</button
+        ><input
+          type="range"
+          id="genLv"
+          min="-70"
+          max="-18"
+          step="1"
+          value="-50"
+          aria-label="Nível do gerador"
+        /><output id="genOut">-50 dBFS</output>
+        <select id="genBand" aria-label="Faixa do ruído">
+          <option value="full">20 Hz a 20 kHz</option>
+          <option value="top">80 Hz a 20 kHz, caixa</option>
+          <option value="sub">25 a 200 Hz, sub</option>
+        </select>
+      </div>
+      <span class="demo" id="demoTag" hidden>Simulação</span>
+      <div class="fontes" id="fontes"></div>
+    </div>
+    <script>
+      /*DSP*/
+    </script>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
