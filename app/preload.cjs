@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('prumoApp', {
   aoMenu: ouvir('menu'),
   aoAtualizar: ouvir('atualizacao'),
   aoTelaCheia: ouvir('tela-cheia'),
-  baixar: () => ipcRenderer.send('baixar-atualizacao'),
+  usarNova: () => ipcRenderer.send('usar-atualizacao'),
+  medindo: sim => ipcRenderer.send('medindo', sim),
   ajustesMicrofone: () => ipcRenderer.send('ajustes-microfone'),
 });

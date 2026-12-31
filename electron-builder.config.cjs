@@ -1,6 +1,9 @@
 'use strict';
 /* Com certificado Developer ID (segredos no GitHub) o app sai assinado e autenticado pela Apple.
    Sem ele, sai com assinatura local: funciona, mas o Mac pede uma liberação na primeira abertura. */
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
 const assinado = !!(process.env.CSC_LINK || process.env.CSC_NAME);
 const autenticado = assinado && !!process.env.APPLE_API_KEY;
 
@@ -43,4 +46,19 @@ module.exports = {
     writeUpdateInfo: false,
   },
   publish: null,
+  /* A assinatura local muda a cada build, e o Mac trataria toda atualização como um app novo.
+     Fixar a identidade no appId deixa o Mac reconhecer o Prumo entre versões. */
+  afterSign: assinado
+    ? undefined
+    : ({ appOutDir }) =>
+        execFileSync('codesign', [
+          '--force',
+          '--sign',
+          '-',
+          '--entitlements',
+          'build/entitlements.mac.plist',
+          '--requirements',
+          '=designated => identifier "com.preceptorstudio.prumo"',
+          path.join(appOutDir, 'Prumo.app'),
+        ]),
 };
