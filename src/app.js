@@ -252,6 +252,7 @@
         }
       }
       ctx = new AudioContext({ sampleRate: 48000, latencyHint: 'balanced' });
+      APP?.medindo(true);
       fs = ctx.sampleRate;
       await ctx.resume();
       await ctx.audioWorklet.addModule('data:text/javascript;base64,' + btoa(WORK)); // aberto como arquivo local, o Chrome recusa blob: aqui
@@ -393,6 +394,7 @@
     const c = ctx;
     ctx = null;
     if (c) await c.close().catch(() => {});
+    APP?.medindo(false);
     S.live = null;
     quiet = null;
     $('quieto').disabled = false;
@@ -1437,11 +1439,12 @@
     document.body.classList.add('app');
     listarAntes();
     APP.aoTelaCheia(on => document.body.classList.toggle('cheia', on));
-    APP.aoAtualizar(v => {
-      $('nova').textContent = `Baixar a versão ${v}`;
+    APP.aoAtualizar(n => {
+      $('nova').textContent = n.pronta ? `Reiniciar na versão ${n.versao}` : `Baixar a versão ${n.versao}`;
+      $('nova').title = n.pronta ? 'Ou só continue: ela entra quando você encerrar o Prumo' : '';
       $('nova').hidden = false;
     });
-    $('nova').onclick = () => APP.baixar();
+    $('nova').onclick = () => APP.usarNova();
     APP.aoMenu(id => {
       if (id.startsWith('ir:')) go(id.slice(3));
       else if (id === 'corta') panic();

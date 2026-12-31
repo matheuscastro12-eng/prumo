@@ -1,6 +1,8 @@
 /* Abre o app de verdade com entrada de áudio falsa. PRUMO_APP aponta para um executável já empacotado. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,10 +12,10 @@ import { _electron } from 'playwright-core';
 const raiz = path.resolve(import.meta.dirname, '..');
 const pronto = process.env.PRUMO_APP;
 
-async function abrir(t, { fake = true } = {}) {
+async function abrir(t, { fake = true, executavel = pronto } = {}) {
   const dados = fs.mkdtempSync(path.join(os.tmpdir(), 'prumo-teste-'));
   const app = await _electron.launch({
-    executablePath: pronto || createRequire(import.meta.url)('electron'),
+    executablePath: executavel || createRequire(import.meta.url)('electron'),
     args: [
       ...(pronto ? [] : [raiz]),
       `--user-data-dir=${dados}`,
@@ -150,4 +152,56 @@ test('app do começo ao fim', { concurrency: 3 }, async t => {
       assert.equal(await texto('#pagina'), 'Roteiro');
     }),
   ]);
+});
+
+/* Só o app empacotado, ligado a um repositório, sabe se atualizar. O GitHub é simulado; o resto é real. */
+const dmg = path.join(raiz, 'release', 'Prumo.dmg');
+const semPacote = !pronto || !process.env.GITHUB_REPOSITORY || !fs.existsSync(dmg);
+test('atualiza sozinho, e nunca durante a medição', { skip: semPacote }, async t => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'prumo-atualiza-'));
+  t.after(() => fs.rmSync(pasta, { recursive: true, force: true }));
+  const instalado = path.join(pasta, 'Prumo.app');
+  execFileSync('ditto', [path.resolve(pronto, '..', '..', '..'), instalado]);
+  const executavel = path.join(instalado, 'Contents', 'MacOS', 'Prumo');
+  const antes = fs.statSync(instalado).ino;
+  const sha = createHash('sha256').update(fs.readFileSync(dmg)).digest('hex');
+
+  const { app, pg } = await abrir(t, { executavel });
+  await app.evaluate(
+    ({ app }, { dmg, sha, repo }) => {
+      const versao = app.getVersion();
+      app.getVersion = () => '0.0.1';
+      const { createReadStream } = process.getBuiltinModule('fs');
+      const { Readable } = process.getBuiltinModule('stream');
+      const url = `https://github.com/${repo}/releases/download/v${versao}/Prumo.dmg`;
+      globalThis.fetch = async u =>
+        String(u).includes('api.github.com')
+          ? Response.json({
+              tag_name: 'v' + versao,
+              assets: [{ name: 'Prumo.dmg', browser_download_url: url, digest: 'sha256:' + sha }],
+            })
+          : new Response(Readable.toWeb(createReadStream(dmg)));
+    },
+    { dmg, sha, repo: process.env.GITHUB_REPOSITORY },
+  );
+  await pg.click('#demo');
+  await pg.waitForTimeout(7000);
+  assert.deepEqual(fs.readdirSync(pasta), ['Prumo.app'], 'não baixa durante a medição');
+
+  await pg.click('#tabs [data-t=con]');
+  await pg.click('#halt');
+  await pg.waitForFunction(
+    () => /^Reiniciar na versão/.test(document.getElementById('nova').textContent),
+    null,
+    {
+      timeout: 90000,
+    },
+  );
+  assert.equal(fs.statSync(instalado).ino, antes, 'só troca ao encerrar');
+  await app.close();
+  assert.notEqual(fs.statSync(instalado).ino, antes, 'trocou o app');
+  execFileSync('codesign', ['--verify', '--deep', '--strict', instalado]);
+
+  await abrir(t, { executavel });
+  assert.deepEqual(fs.readdirSync(pasta), ['Prumo.app'], 'limpou a versão antiga');
 });

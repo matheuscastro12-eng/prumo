@@ -13,6 +13,7 @@ const {
 const fs = require('node:fs');
 const path = require('node:path');
 const { procurar } = require('./atualizacao.cjs');
+const instalador = require('./instalador.cjs');
 
 const ORIGEM = 'prumo://app';
 const PAGINA = path.join(__dirname, '..', 'dist', 'Prumo.html');
@@ -106,11 +107,59 @@ function permissoes() {
 }
 
 /* ---------- atualização ---------- */
+const NOSSO_APP = instalador.pastaDoApp(app.getPath('exe'));
+const pastaNova = () => path.join(app.getPath('userData'), 'atualizacao');
+const arquivoFalha = () => path.join(app.getPath('userData'), 'atualizacao-falhou.txt');
 let nova = null;
+let pronta = null;
+let preparando = false;
+let medindo = false;
+const jaFalhou = versao => {
+  try {
+    return fs.readFileSync(arquivoFalha(), 'utf8') === versao;
+  } catch {
+    return false;
+  }
+};
+const avisarNova = () => nova && enviar('atualizacao', { versao: nova.versao, pronta: !!pronta });
+
+/* Baixa sozinho, fora de medição. Se não der para trocar o app, sobra o botão de baixar à mão. */
+async function prepararNova() {
+  if (!nova || pronta || preparando || medindo) return;
+  if (!app.isPackaged || !nova.sha256 || jaFalhou(nova.versao) || !instalador.podeTrocar(NOSSO_APP))
+    return avisarNova();
+  preparando = true;
+  const alvo = nova;
+  try {
+    pronta = await instalador.preparar(alvo, NOSSO_APP, pastaNova());
+    nova = alvo;
+  } catch (e) {
+    console.error('atualização:', e.message);
+  }
+  preparando = false;
+  avisarNova();
+}
 async function verAtualizacao(avisar) {
+  if (pronta || preparando) {
+    if (avisar)
+      dialog.showMessageBox(win, {
+        message: pronta ? `A versão ${nova.versao} está pronta` : 'Baixando a versão nova',
+        detail: pronta
+          ? 'Ela entra quando você encerrar o Prumo.'
+          : 'Pode continuar usando. O Prumo avisa quando terminar.',
+      });
+    return;
+  }
   try {
     nova = await procurar(repo, app.getVersion());
-    if (nova) return enviar('atualizacao', nova.versao);
+    if (nova) {
+      if (avisar)
+        dialog.showMessageBox(win, {
+          message: `Há uma versão nova: ${nova.versao}`,
+          detail: medindo ? 'O download começa quando a medição parar.' : 'O download já começou.',
+        });
+      return prepararNova();
+    }
     if (avisar)
       dialog.showMessageBox(win, {
         message: 'O Prumo está atualizado',
@@ -123,6 +172,16 @@ async function verAtualizacao(avisar) {
         detail: 'Confira a internet e tente de novo. A medição funciona sem internet.',
       });
   }
+}
+function instalarAoSair() {
+  if (!pronta) return;
+  try {
+    instalador.trocar(NOSSO_APP, pronta);
+  } catch (e) {
+    console.error('atualização:', e.message);
+    fs.writeFileSync(arquivoFalha(), nova.versao);
+  }
+  pronta = null;
 }
 
 /* ---------- menu ---------- */
@@ -213,7 +272,18 @@ else {
     win?.focus();
   });
   app.on('window-all-closed', () => app.quit());
-  ipcMain.on('baixar-atualizacao', () => nova && shell.openExternal(nova.url));
+  app.on('will-quit', instalarAoSair);
+  ipcMain.on('usar-atualizacao', () => {
+    if (!nova) return;
+    if (!pronta) return shell.openExternal(nova.url);
+    app.relaunch();
+    app.quit();
+  });
+  ipcMain.on('medindo', (_e, sim) => {
+    medindo = !!sim;
+    /* trocar de entrada para e recomeça em seguida: espera para ver se parou mesmo */
+    if (!medindo) setTimeout(prepararNova, 5000);
+  });
   ipcMain.on('ajustes-microfone', () =>
     shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone'),
   );
@@ -227,6 +297,13 @@ else {
     permissoes();
     menu();
     criarJanela();
+    if (app.isPackaged && instalador.podeTrocar(NOSSO_APP))
+      try {
+        instalador.limpar(NOSSO_APP);
+      } catch {
+        /* fica para a próxima abertura */
+      }
     win.webContents.once('did-finish-load', () => setTimeout(() => verAtualizacao(false), 4000));
+    setInterval(() => verAtualizacao(false), 6 * 3600e3);
   });
 }

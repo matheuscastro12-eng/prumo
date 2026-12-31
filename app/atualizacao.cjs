@@ -20,6 +20,7 @@ async function procurar(repo, atual, buscar = fetch) {
   if (!dmg || !maisNova(o.tag_name, atual)) return null;
   const url = String(dmg.browser_download_url);
   if (!url.startsWith(`https://github.com/${repo}/releases/download/`)) return null;
-  return { versao: String(o.tag_name).replace(/^v/, ''), url };
+  const sha256 = /^sha256:([0-9a-f]{64})$/.exec(dmg.digest)?.[1] || '';
+  return { versao: String(o.tag_name).replace(/^v/, ''), url, sha256 };
 }
 module.exports = { maisNova, procurar };
