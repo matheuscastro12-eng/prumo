@@ -173,6 +173,14 @@
                 ><button id="splX" class="link" hidden>Remover ajuste</button>
               </div>
             </div>
+            <div class="cartao">
+              <h2>Registro de nível</h2>
+              <p class="muted" id="regInfo"></p>
+              <div class="go">
+                <button id="regCsv" disabled>Exportar CSV</button
+                ><button id="regX" class="link" disabled>Apagar registro</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -310,6 +318,10 @@
               <option value="100">Oitava de 100 Hz</option>
             </select></label
           >
+          <div id="mNota" class="medida" hidden>
+            <div><b id="mNotaB"></b><span id="mNotaP"></span></div>
+            <p id="mNotaT" class="small"></p>
+          </div>
           <h2>Leitura</h2>
           <div class="row">
             <label class="f"
@@ -340,15 +352,16 @@
           </div>
           <h2>Curvas</h2>
           <div class="row">
-            <button id="cap" class="primary" title="Barra de espaço" disabled>Guardar curva</button
+            <button id="cap" title="Barra de espaço" disabled>Guardar curva</button
             ><button id="avgTr">Média das visíveis</button>
           </div>
           <div id="traces"></div>
-          <div class="row" style="margin-top: 10px">
-            <button id="save">Salvar sessão</button><button id="load">Abrir sessão</button>
-          </div>
-          <div class="row" style="margin-top: 8px">
-            <button id="csv">Exportar CSV</button><button id="png">Imagem</button>
+          <button id="imp" class="link">Importar curva do REW, Smaart ou Open Sound Meter</button>
+          <input type="file" id="impF" accept=".txt,.csv,.frd,.asc" hidden />
+          <h2>Arquivo</h2>
+          <div class="arquivo">
+            <button id="save">Salvar sessão</button><button id="load">Abrir sessão</button
+            ><button id="csv">Exportar CSV</button><button id="png">Salvar imagem</button>
           </div>
           <input type="file" id="sess" accept=".json" hidden />
         </div>
@@ -380,6 +393,30 @@
           >
           <button id="sw" class="primary largo" disabled>Medir com varredura</button>
           <p class="small" id="swInfo"></p>
+          <div id="fala" hidden>
+            <h2>Clareza da fala</h2>
+            <div class="fala">
+              <div class="big" id="falaN">–</div>
+              <div>
+                <b id="falaT"></b>
+                <span class="muted small">STI, de 0 a 1</span>
+              </div>
+            </div>
+            <div class="escala" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><u id="falaM"></u></div>
+            <label class="f"
+              ><span>Ruído da nave</span
+              ><select id="falaRuido">
+                <option value="">Sem contar, só a acústica</option>
+                <option value="25">Baixo: fala 25 dB acima</option>
+                <option value="15">Médio: fala 15 dB acima</option>
+                <option value="10">Alto: fala 10 dB acima</option>
+                <option value="5">Muito alto: fala 5 dB acima</option>
+              </select></label
+            >
+            <p class="small muted">
+              Vale para o lugar do microfone. É uma estimativa pela varredura, sem valor de laudo.
+            </p>
+          </div>
           <h2>Gráfico</h2>
           <div class="row">
             <label class="f"
@@ -430,7 +467,9 @@
               ><span>Até (Hz)</span><input type="number" id="aF2" value="160" min="20" max="20000"
             /></label>
           </div>
-          <div class="row"><button id="aAuto" class="primary largo">Calcular melhor ajuste</button></div>
+          <div class="row" style="margin-bottom: 16px">
+            <button id="aAuto" class="primary largo">Calcular melhor ajuste</button>
+          </div>
           <div id="aRes"></div>
           <label class="f"
             ><span>Atraso do sub: <b id="aDv">0,00 ms</b></span
@@ -495,6 +534,9 @@
     </div>
     <script>
       /*DSP*/
+    </script>
+    <script>
+      /*RECURSOS*/
     </script>
     <script>
       /*APP*/

@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "lint": "prettier --check .",
     "test": "npm run test:motor && npm run test:app",
-    "test:motor": "node test/dsp.test.mjs && node --test test/motor.test.mjs test/atualizacao.test.mjs test/instalador.test.mjs",
+    "test:motor": "node test/dsp.test.mjs && node --test test/motor.test.mjs test/atualizacao.test.mjs test/instalador.test.mjs test/recursos.test.mjs",
     "test:app": "npm run build && node --test test/app.test.mjs",
     "arte": "electron scripts/arte.cjs",
     "dmg": "npm run build && electron-builder --mac --config electron-builder.config.cjs && node scripts/comprimir.mjs"

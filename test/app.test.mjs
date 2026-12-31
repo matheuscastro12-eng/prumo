@@ -128,6 +128,49 @@ test('app do começo ao fim', { concurrency: 3 }, async t => {
       assert.deepEqual(erros, []);
     }),
 
+    t.test('clareza da fala, curva importada e registro de nível', async t => {
+      const { pg, erros, texto, aba, ate } = await abrir(t);
+      await pg.click('#demo');
+      await pg.waitForFunction(() => !document.getElementById('genBtn').disabled);
+      await aba('ir');
+      await pg.click('#sw');
+      await pg.waitForFunction(() => !document.getElementById('fala').hidden, null, { timeout: 20000 });
+      const sti = async () => parseFloat((await texto('#falaN')).replace(',', '.'));
+      const so = await sti();
+      assert.ok(so > 0.6 && so < 1, 'STI da sala simulada: ' + so);
+      await pg.selectOption('#falaRuido', '5');
+      assert.ok((await sti()) < so - 0.1, 'ruído precisa baixar a clareza');
+
+      await aba('tf');
+      const f = Array.from({ length: 200 }, (_, i) => 20 * 2 ** (i / 20));
+      const arquivo = txt => ({ name: 'caixa rew.txt', mimeType: 'text/plain', buffer: Buffer.from(txt) });
+      await pg.setInputFiles('#impF', arquivo('* Freq SPL Phase\n' + f.map(v => `${v} 80 10`).join('\n')));
+      await ate('#status', /Curva importada/);
+      assert.equal(await pg.inputValue('#traces input[type=text]'), 'caixa rew');
+      assert.equal(await pg.locator('#aA option').count(), 1, 'curva importada não entra em Alinhar');
+      await pg.setInputFiles('#impF', arquivo('nada aqui'));
+      await ate('#status', /Não reconheci este arquivo/);
+
+      /* a simulação não entra no registro; a entrada real entra, uma linha por minuto */
+      await pg.evaluate(() => {
+        const real = Date.now;
+        window.__salto = 0;
+        Date.now = () => real() + window.__salto;
+        window.__salto = 60000;
+      });
+      await pg.waitForTimeout(600);
+      assert.ok(await pg.isDisabled('#regCsv'));
+      await aba('con');
+      await pg.click('#halt');
+      await pg.click('#start');
+      await pg.waitForFunction(() => !document.getElementById('genBtn').disabled);
+      await pg.waitForTimeout(800);
+      await pg.evaluate(() => (window.__salto = 120000));
+      await ate('#regInfo', /^1 min guardados/);
+      assert.ok(await pg.isEnabled('#regCsv'));
+      assert.deepEqual(erros, []);
+    }),
+
     t.test('cabe na menor janela, e o menu do Mac troca de página', async t => {
       const { app, pg, texto } = await abrir(t);
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1080, 680));

@@ -118,6 +118,7 @@
       coh: arr(t.coh),
       delay: +t.delay || 0,
       noPhase: !!t.noPhase,
+      externa: !!t.externa,
       on: t.on !== false,
       slot: 0,
     };
@@ -757,6 +758,7 @@
     });
   }
   /*@ALVO*/
+  /*@EXTRAS*/
   /* ---------- curvas ---------- */
   function addTrace(t, name) {
     const slot = freeSlot();
@@ -772,6 +774,7 @@
       coh: t.coh.slice(),
       delay: t.delay,
       noPhase: !!t.noPhase,
+      externa: !!t.externa,
       on: true,
       slot,
     };
@@ -833,15 +836,17 @@
   function fillSelects() {
     const guess = { aA: /caixa|main|pa|top|principal/i, aB: /sub|grave/i };
     fillET();
+    /* curva de outro programa não traz o tempo de chegada, então não serve para alinhar */
+    const l = S.traces.filter(t => !t.externa);
     for (const id of ['aA', 'aB']) {
       const s = $(id),
         v = s.value;
       s.textContent = '';
       s.append(el('option', { value: '', textContent: 'Escolha uma curva' }));
-      S.traces.forEach(t => s.append(el('option', { value: t.id, textContent: t.name })));
+      l.forEach(t => s.append(el('option', { value: t.id, textContent: t.name })));
       if (byId(v)) s.value = v;
       else {
-        const g = S.traces.find(t => guess[id].test(t.name) && !(id === 'aA' && /sub/i.test(t.name)));
+        const g = l.find(t => guess[id].test(t.name) && !(id === 'aA' && /sub/i.test(t.name)));
         s.value = g ? g.id : '';
       }
     }
@@ -885,6 +890,7 @@
     irT = { t: r.ir, delay: r.delay };
     $('ac').textContent = '';
     $('refl').textContent = '';
+    showFala();
     $('irCap').disabled = true;
     const ms = (r.delay / fs) * 1000;
     i.textContent = `${refInternal && !demo ? 'Inclui o atraso do Mac, então não converta em distância.' : `Equivale a ${nf(ms * 0.343, 2)} m de ar a 20 °C, somando qualquer atraso eletrônico.`}${band ? '' : ` Polaridade provável: ${r.sign > 0 ? 'normal' : 'invertida'}.`}`;
@@ -954,6 +960,7 @@
           setDelay(p.delay);
           acRows = D.acoustics(t, fs, p.delay);
           showAc();
+          showFala();
           showRefl();
           $('irCap').disabled = false;
           I.textContent = `Chegada em ${nf((p.delay / fs) * 1000, 2)} ms. ${was ? 'O ruído ficou desligado.' : ''}`;

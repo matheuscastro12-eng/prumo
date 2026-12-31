@@ -18,6 +18,15 @@ Sem interface de áudio, comece por **Treinar com simulação**, em Conexão. Pa
 - **Ruído do Mac, sem cabo**: a referência fica dentro do app.
 - **Só microfone**: não mede fase nem atraso.
 
+O que dá para fazer:
+
+- **Ao vivo**: espectro, espectrograma, nível e aviso de microfonia.
+- **Target**: comparar com a curva desejada e receber filtros de EQ prontos para copiar.
+- **Resposta**: magnitude, fase, coerência e uma nota que diz se a medição é confiável. Importa curvas do REW, do Smaart e do Open Sound Meter.
+- **Alinhar**: atraso, ganho e polaridade do sub e da segunda linha.
+- **Sala**: reverberação, reflexões e clareza da fala (STI).
+- **Registro de nível**: média e máximo de cada minuto, exportados em CSV.
+
 `Esc` corta o som na hora. O passo a passo do alinhamento está na página Roteiro.
 
 ## Desenvolver
@@ -31,13 +40,14 @@ npm test         # motor de áudio e app de ponta a ponta
 npm run dmg      # gera release/Prumo.dmg
 ```
 
-| Pasta                               | O que tem                                                          |
-| ----------------------------------- | ------------------------------------------------------------------ |
-| `src/dsp.js`                        | Motor de áudio, igual ao original. Um teste acusa qualquer mudança |
-| `src/app.js`, `ciclo.js`, `alvo.js` | Aplicativo. Os dois últimos entram dentro do `app.js` no build     |
-| `src/guide.html`                    | Texto do Roteiro                                                   |
-| `app/`                              | Casca do Mac: janela, menu, permissões e atualização automática    |
-| `build/`, `scripts/arte.cjs`        | Ícone e fundo do .dmg (`npm run arte` redesenha)                   |
+| Pasta                                            | O que tem                                                                           |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `src/dsp.js`                                     | Motor de áudio, igual ao original. Um teste acusa qualquer mudança                  |
+| `src/app.js`, `ciclo.js`, `alvo.js`, `extras.js` | Aplicativo. Os três últimos entram dentro do `app.js` no build                      |
+| `src/recursos.js`                                | Cálculos que não são do motor original: STI, nota da medição, importação e registro |
+| `src/guide.html`                                 | Texto do Roteiro                                                                    |
+| `app/`                                           | Casca do Mac: janela, menu, permissões e atualização automática                     |
+| `build/`, `scripts/arte.cjs`                     | Ícone e fundo do .dmg (`npm run arte` redesenha)                                    |
 
 O app usa Electron porque o motor do Safari, usado por alternativas mais leves, abre um canal só de entrada, e o cabo de referência precisa de dois.
 
@@ -52,3 +62,7 @@ Para sair assinado e autenticado pela Apple, sem o bloqueio da primeira abertura
 ## Limite conhecido
 
 A precisão foi testada com sinais simulados. Falta comparar com outro medidor em uso real. O app não serve para laudo.
+
+## Histórico e créditos
+
+O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md). Os projetos de terceiros usados estão em [LICENCAS.md](LICENCAS.md).
